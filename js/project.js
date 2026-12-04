@@ -56,9 +56,15 @@
       body += section("sec-extras", "case.extras", '<div class="extras" id="extras"></div>', num());
     }
     if (c.process && c.process.length) {
-      body += section("sec-process", "case.process", '<div class="gallery">' + c.process.map((g, i) =>
-        '<figure class="g-item reveal" data-tilt="5" data-i="' + i + '" data-cursor="view"><span class="glare"></span><img loading="lazy" src="' + esc(g.src) + '" alt="' + esc(L(g.caption)) + '">' +
-        (g.caption ? "<figcaption>" + esc(L(g.caption)) + "</figcaption>" : "") + "</figure>").join("") + "</div>", num());
+      body += section("sec-process", "case.process", '<div class="gallery">' + c.process.map((g, i) => {
+        const isVid = /\.(mp4|webm)$/i.test(g.src);
+        const media = isVid
+          ? '<video src="' + esc(g.src) + '" muted loop playsinline preload="metadata" poster="' + esc(g.src.replace(/\.(mp4|webm)$/i, ".webp")) + '"></video>'
+          : '<img loading="lazy" src="' + esc(g.src) + '" alt="' + esc(L(g.caption)) + '">';
+        return '<figure class="g-item reveal' + (isVid ? " is-video" : "") + '" data-i="' + i + '" tabindex="0"><div class="g-media">' + media +
+          '<span class="play-badge" aria-hidden="true"><i class="' + (isVid ? "" : "zoom") + '"></i></span></div>' +
+          (g.caption ? "<figcaption>" + esc(L(g.caption)) + "</figcaption>" : "") + "</figure>";
+      }).join("") + "</div>", num());
     }
 
     const next = all[(idx + 1) % all.length];
@@ -94,7 +100,19 @@
     });
 
     // Lightbox da galeria de processo
-    root.querySelectorAll(".g-item").forEach((f) => f.addEventListener("click", () => openLightbox(c.process, +f.dataset.i)));
+    root.querySelectorAll(".g-item").forEach((f) => {
+      const open = () => openLightbox(c.process, +f.dataset.i);
+      f.addEventListener("click", open);
+      f.addEventListener("keydown", (e) => { if (e.key === "Enter") open(); });
+    });
+    // Loops dos bastidores tocam sozinhos quando aparecem na tela
+    const vids = root.querySelectorAll(".g-item video");
+    if (vids.length) {
+      const io = new IntersectionObserver((es) => es.forEach((en) => {
+        if (en.isIntersecting) en.target.play().catch(() => {}); else en.target.pause();
+      }), { threshold: 0.35 });
+      vids.forEach((v) => io.observe(v));
+    }
     A.renderContacts();
     A.refreshInteractive(root);
   }
@@ -103,9 +121,16 @@
     const lb = document.createElement("div");
     lb.className = "lightbox";
     lb.setAttribute("role", "dialog");
-    lb.innerHTML = '<button class="lb-close" aria-label="Fechar">×</button><button class="lb-prev" aria-label="Anterior">←</button><figure><img alt=""><figcaption></figcaption></figure><button class="lb-next" aria-label="Próxima">→</button>';
-    const img = lb.querySelector("img"), cap = lb.querySelector("figcaption");
-    const show = (k) => { i = (k + items.length) % items.length; img.src = items[i].src; cap.textContent = A.L(items[i].caption); };
+    lb.innerHTML = '<button class="lb-close" aria-label="Fechar">×</button><button class="lb-prev" aria-label="Anterior">←</button><figure><div class="lb-media"></div><figcaption></figcaption></figure><button class="lb-next" aria-label="Próxima">→</button>';
+    const box = lb.querySelector(".lb-media"), cap = lb.querySelector("figcaption");
+    const show = (k) => {
+      i = (k + items.length) % items.length;
+      const src = items[i].src;
+      box.innerHTML = /\.(mp4|webm)$/i.test(src)
+        ? '<video src="' + A.esc(src) + '" autoplay loop muted playsinline controls></video>'
+        : '<img alt="" src="' + A.esc(src) + '">';
+      cap.textContent = A.L(items[i].caption);
+    };
     const close = () => { lb.remove(); document.removeEventListener("keydown", key); };
     const key = (e) => { if (e.key === "Escape") close(); if (e.key === "ArrowRight") show(i + 1); if (e.key === "ArrowLeft") show(i - 1); };
     lb.addEventListener("click", (e) => { if (e.target === lb) close(); });

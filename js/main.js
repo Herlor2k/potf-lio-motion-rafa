@@ -60,34 +60,61 @@
   };
   window.__imgFallback = App.imgFallback;
 
-  /* Cria o player "leve": mostra a capa e só carrega o vídeo ao clicar. */
+  /* Abre qualquer vídeo em pop-up (modal) */
+  App.openVideo = function (video, title) {
+    const vertical = (video.aspect || "16/9") === "9/16";
+    const square = (video.aspect || "") === "1/1";
+    const modal = document.createElement("div");
+    modal.className = "vmodal" + (vertical ? " is-vertical" : "") + (square ? " is-square" : "");
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.innerHTML = '<div class="vmodal-box" style="--ar:' + (video.aspect || "16/9").replace("/", " / ") + '"><div class="vmodal-frame"></div>' +
+      (title ? '<p class="vmodal-title">' + App.esc(title) + "</p>" : "") + "</div>" +
+      '<button class="vmodal-close" type="button" aria-label="Fechar"><span></span><span></span></button>';
+    const frame = modal.querySelector(".vmodal-frame");
+    let el;
+    if (video.type === "file") {
+      el = document.createElement("video");
+      el.src = video.id; el.controls = true; el.autoplay = true; el.playsInline = true;
+      if (video.loop) el.loop = true;
+    } else {
+      el = document.createElement("iframe");
+      el.src = App.embed(video);
+      el.allow = "autoplay; fullscreen; picture-in-picture; encrypted-media";
+      el.allowFullscreen = true;
+      el.title = title || "Video";
+    }
+    frame.appendChild(el);
+    const prevFocus = document.activeElement;
+    const close = () => {
+      modal.classList.remove("is-open");
+      document.removeEventListener("keydown", onKey);
+      document.documentElement.classList.remove("modal-open");
+      setTimeout(() => { modal.remove(); if (prevFocus) prevFocus.focus(); }, 350);
+    };
+    const onKey = (e) => { if (e.key === "Escape") close(); };
+    modal.addEventListener("click", (e) => { if (!e.target.closest(".vmodal-frame")) close(); });
+    modal.querySelector(".vmodal-close").addEventListener("click", close);
+    document.addEventListener("keydown", onKey);
+    document.body.appendChild(modal);
+    document.documentElement.classList.add("modal-open");
+    requestAnimationFrame(() => { modal.classList.add("is-open"); modal.querySelector(".vmodal-close").focus(); });
+  };
+
+  /* Capa do vídeo: ao clicar abre o pop-up. O selo de play aparece no canto inferior direito. */
   App.player = function (video, opts) {
     opts = opts || {};
-    const wrap = document.createElement("div");
+    const wrap = document.createElement("button");
+    wrap.type = "button";
     const vertical = (video.aspect || "16/9") === "9/16";
     wrap.className = "player" + (vertical ? " is-vertical" : "");
     wrap.style.setProperty("--ar", (video.aspect || "16/9").replace("/", " / "));
-    const cover = opts.cover || App.thumb(video);
+    wrap.setAttribute("aria-label", (opts.label || App.tr("player.play")) + (opts.title ? ": " + opts.title : ""));
+    const cover = opts.cover || video.cover || App.thumb(video);
     wrap.innerHTML =
       (cover ? '<img class="player-cover" alt="" loading="lazy" src="' + App.esc(cover) + '" onerror="__imgFallback(this)">' : '<div class="thumb-fallback"></div>') +
-      '<button class="player-btn" type="button" data-cursor="play"><span class="player-icon" aria-hidden="true"></span><span class="player-label">' +
-      App.esc(opts.label || App.tr("player.play")) + "</span></button>";
-    wrap.querySelector(".player-btn").addEventListener("click", function () {
-      let el;
-      if (video.type === "file") {
-        el = document.createElement("video");
-        el.src = video.id; el.controls = true; el.autoplay = true; el.playsInline = true;
-      } else {
-        el = document.createElement("iframe");
-        el.src = App.embed(video);
-        el.allow = "autoplay; fullscreen; picture-in-picture; encrypted-media";
-        el.allowFullscreen = true;
-        el.title = opts.title || "Video";
-      }
-      wrap.classList.add("is-playing");
-      wrap.innerHTML = "";
-      wrap.appendChild(el);
-    });
+      '<span class="play-badge" aria-hidden="true"><i></i><span>' + App.esc(opts.label || App.tr("player.play")) + "</span></span>";
+    wrap.addEventListener("click", () => App.openVideo(video, opts.title));
     return wrap;
   };
 
@@ -103,7 +130,6 @@
     if (!fine || reduce) return;
     const dot = document.createElement("div"); dot.className = "cursor-dot";
     const ring = document.createElement("div"); ring.className = "cursor-ring";
-    ring.innerHTML = '<span class="cursor-label"></span>';
     document.body.append(dot, ring);
     document.documentElement.classList.add("has-cursor");
     let x = innerWidth / 2, y = innerHeight / 2, rx = x, ry = y;
@@ -113,13 +139,10 @@
       ring.style.transform = "translate(" + rx + "px," + ry + "px)";
       requestAnimationFrame(loop);
     })();
-    const label = ring.querySelector(".cursor-label");
     document.addEventListener("mouseover", (e) => {
       const t = e.target.closest("[data-cursor], a, button, .chip");
       ring.classList.toggle("is-hover", !!t);
-      const kind = t && t.dataset.cursor;
-      ring.classList.toggle("is-label", kind === "view" || kind === "play");
-      label.textContent = kind === "view" ? App.tr("card.view") : kind === "play" ? "▶" : "";
+
     });
     document.addEventListener("mousedown", () => ring.classList.add("is-down"));
     document.addEventListener("mouseup", () => ring.classList.remove("is-down"));
@@ -172,7 +195,7 @@
   function initPreviews(root) {
     (root || document).querySelectorAll("video[data-preview]:not([data-pv-ok])").forEach((v) => {
       v.dataset.pvOk = 1;
-      const card = v.closest(".card, .feature");
+      const card = v.closest(".card, .feature, .study");
       if (!card) return;
       const play = () => { v.play().catch(() => {}); card.classList.add("is-previewing"); };
       const stop = () => { v.pause(); card.classList.remove("is-previewing"); };

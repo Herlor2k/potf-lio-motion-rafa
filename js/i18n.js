@@ -3,6 +3,10 @@ window.STRINGS = {
   pt: {
     "nav.work": "Trabalhos",
     "nav.process": "Processo",
+    "nav.studies": "Estudos",
+    "studies.kicker": "Laboratório",
+    "studies.title": "Estudos",
+    "studies.sub": "Exercícios curtos onde eu testo e aperfeiçoo técnicas: 3D, luz, expressões, transições e ritmo.",
     "nav.ai": "Vídeo com IA",
     "nav.about": "Sobre",
     "nav.contact": "Contato",
@@ -35,8 +39,7 @@ window.STRINGS = {
     "filter.branding": "Branding",
     "filter.series": "Séries",
     "filter.shorts": "Short-form",
-    "filter.anim": "Animações",
-
+    
     "cat.motion": "Motion",
     "cat.branding": "Motion Branding",
     "cat.series": "Série animada",
@@ -92,8 +95,8 @@ window.STRINGS = {
     "case.numbers": "Em números",
     "case.steps": "Etapas",
     "case.role": "O que eu fiz",
-    "case.extras": "Bastidores e outras versões",
-    "case.process": "Processo",
+    "case.extras": "Outros vídeos e versões",
+    "case.process": "Bastidores",
     "case.next": "Próximo projeto",
     "case.notfound": "Projeto não encontrado.",
     "case.cta": "Quero um projeto assim",
@@ -105,6 +108,10 @@ window.STRINGS = {
   en: {
     "nav.work": "Work",
     "nav.process": "Process",
+    "nav.studies": "Studies",
+    "studies.kicker": "Lab",
+    "studies.title": "Studies",
+    "studies.sub": "Short exercises where I test and sharpen techniques: 3D, light, expressions, transitions and rhythm.",
     "nav.ai": "AI Video",
     "nav.about": "About",
     "nav.contact": "Contact",
@@ -137,8 +144,7 @@ window.STRINGS = {
     "filter.branding": "Branding",
     "filter.series": "Series",
     "filter.shorts": "Short-form",
-    "filter.anim": "Animation",
-
+    
     "cat.motion": "Motion",
     "cat.branding": "Motion Branding",
     "cat.series": "Animated series",
@@ -194,8 +200,8 @@ window.STRINGS = {
     "case.numbers": "By the numbers",
     "case.steps": "Steps",
     "case.role": "What I did",
-    "case.extras": "Behind the scenes & other versions",
-    "case.process": "Process",
+    "case.extras": "More videos & versions",
+    "case.process": "Behind the scenes",
     "case.next": "Next project",
     "case.notfound": "Project not found.",
     "case.cta": "I want a project like this",

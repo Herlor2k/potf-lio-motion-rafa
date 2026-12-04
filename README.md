@@ -99,7 +99,7 @@ A galeria aparece sozinha, com zoom ao clicar (e deslizar no celular).
 
 ## Capa e preview no hover (opcional, mas deixa o site muito mais vivo)
 
-- `cover: "assets/projects/heineken/cover.webp"` → capa própria (senão usa a miniatura do Drive/YouTube).
+- `cover: "assets/projects/adminer/cover.webp"` → capa própria (senão usa a miniatura do Drive/YouTube).
 - `preview: "assets/projects/heineken/preview.mp4"` → loop curto, sem som, que toca quando o mouse passa no card (no celular, toca quando o card aparece na tela).
 
 Para gerar `cover.webp` e `preview.mp4` a partir do render final, use o script (precisa do ffmpeg instalado):
@@ -110,6 +110,16 @@ bash scripts/make-previews.sh "/caminho/Motion Heineken v13 4k.mp4" heineken 12
 ```
 
 Ele gera um preview de 6s em 960px (~1–2 MB) e uma capa .webp em `assets/projects/<slug>/`.
+
+## Bastidores (case.process): imagens e vídeos curtos
+
+Cada item de `case.process` pode ser uma imagem (`.webp`/`.jpg`) ou um loop curto (`.mp4`). Os loops tocam sozinhos, sem som, quando aparecem na tela. Para cada `.mp4`, deixe ao lado um `.webp` com o mesmo nome (a capa). O script `scripts/make-previews.sh` gera os dois.
+
+**Regra de ouro:** nunca coloque material de referência de terceiros (vídeos/prints que inspiraram o projeto), manuais da marca, fotos de banco do cliente ou prints de conversas.
+
+## Seção "Estudos"
+
+Fica em `window.STUDIES` em `js/data.js`. Cada item aponta para um `.mp4` em `assets/studies/` (com a capa `.webp` de mesmo nome), um título e a técnica estudada (`tag`). Clicar abre o vídeo em pop-up.
 
 ## Seção "Vídeo com IA"
 

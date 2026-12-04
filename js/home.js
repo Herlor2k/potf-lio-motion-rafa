@@ -25,9 +25,9 @@
       const stats = (p.case && p.case.stats || []).slice(0, 2)
         .map((s) => '<div class="fstat"><b>' + A.esc(s.value) + "</b><span>" + A.esc(A.L(s.label)) + "</span></div>").join("");
       return (
-        '<a class="feature reveal" href="' + A.projectUrl(p) + '" data-cursor="view">' +
+        '<a class="feature reveal" href="' + A.projectUrl(p) + '">' +
           '<div class="feature-media" data-tilt="6"><div class="feature-img" data-speed="0.08" data-limit="40">' + media(p) + '</div><span class="glare"></span>' +
-            '<span class="feature-play" aria-hidden="true"></span></div>' +
+            '<span class="play-badge" aria-hidden="true"><i></i><span>' + A.esc(A.tr("featured.open")) + '</span></span></div>' +
           '<div class="feature-body">' +
             '<span class="feature-n">' + n + "</span>" +
             '<div class="tags"><span class="tag">' + A.esc(A.tr("cat." + p.category)) + "</span>" + (p.year ? '<span class="tag">' + A.esc(p.year) + "</span>" : "") + langBadges(p) + "</div>" +
@@ -43,11 +43,12 @@
 
   function cardHTML(p) {
     const vertical = (p.video && p.video.aspect) === "9/16";
-    const isCase = p.featured || (p.case && (p.case.steps || p.case.challenge));
+    const isCase = p.featured || (p.case && (p.case.steps || p.case.challenge || (p.case.process && p.case.process.length)));
     return (
-      '<a class="card reveal' + (vertical ? " is-vertical" : "") + '" href="' + A.projectUrl(p) + '" data-tilt="9" data-cursor="view" data-cat="' + p.category + '">' +
+      '<a class="card reveal' + (vertical ? " is-vertical" : "") + '" href="' + A.projectUrl(p) + '" data-tilt="9" data-cat="' + p.category + '">' +
         '<div class="card-media">' + media(p, "small") + '<span class="glare"></span>' +
           (isCase ? '<span class="card-badge">' + A.esc(A.tr("card.case")) + "</span>" : "") +
+          '<span class="play-badge" aria-hidden="true"><i></i></span>' +
         "</div>" +
         '<div class="card-info">' +
           '<h3 class="card-title">' + A.esc(A.L(p.title)) + "</h3>" +
@@ -110,10 +111,31 @@
     box.appendChild(A.player(SITE.showreel, { title: "Showreel" }));
   }
 
+  function renderStudies() {
+    const box = document.getElementById("studies-grid");
+    if (!box || !window.STUDIES) return;
+    box.innerHTML = STUDIES.map((st, i) => {
+      const ar = st.aspect || "16/9";
+      const poster = st.poster || st.file.replace(/\.(mp4|webm)$/i, ".webp");
+      return '<button type="button" class="study reveal' + (ar === "9/16" ? " is-vertical" : ar === "1/1" ? " is-square" : "") + '" data-i="' + i + '" data-tilt="7">' +
+        '<div class="study-media"><img alt="" loading="lazy" src="' + A.esc(poster) + '" onerror="__imgFallback(this)">' +
+        '<video data-preview muted loop playsinline preload="none" src="' + A.esc(st.file) + '"></video>' +
+        '<span class="glare"></span><span class="play-badge" aria-hidden="true"><i></i></span></div>' +
+        '<span class="study-info"><b>' + A.esc(A.L(st.title)) + '</b>' + (st.tag ? "<small>" + A.esc(A.L(st.tag)) + "</small>" : "") + "</span>" +
+      "</button>";
+    }).join("");
+    box.querySelectorAll(".study").forEach((b) => b.addEventListener("click", () => {
+      const st = STUDIES[+b.dataset.i];
+      A.openVideo({ type: "file", id: st.file, aspect: st.aspect, loop: true }, A.L(st.title));
+    }));
+    A.refreshInteractive(box);
+  }
+
   A.render = function () {
+    renderStudies();
     renderFeatured(); renderFilters(); renderGrid(); renderAI(); renderClients(); renderReel();
     const cnt = document.querySelector("[data-count-projects]");
     if (cnt) cnt.dataset.count = cnt.dataset.count || 70;
   };
-  A.onLang(() => { renderFeatured(); renderFilters(); renderGrid(); renderAI(); });
+  A.onLang(() => { renderFeatured(); renderFilters(); renderGrid(); renderAI(); renderStudies(); });
 })();
